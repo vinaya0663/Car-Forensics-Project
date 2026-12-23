@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header animate-fade-in">
+        <h1><i class="bi bi-speedometer2"></i> Security Dashboard</h1>
+        <p class="text-muted">Real-time overview of your encrypted vault and security posture</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 animate-slide-up" style="animation-delay:0.1s">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon"><i class="bi bi-key-fill"></i></div>
+                <div class="stat-value">{{ stats.credential_count }}</div>
+                <div class="stat-label">Stored Credentials</div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-slide-up" style="animation-delay:0.2s">
+            <div class="stat-card stat-success">
+                <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+                <div class="stat-value">{{ stats.security_score.score }}%</div>
+                <div class="stat-label">Security Score ({{ stats.security_score.grade }})</div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-slide-up" style="animation-delay:0.3s">
+            <div class="stat-card stat-info">
+                <div class="stat-icon"><i class="bi bi-activity"></i></div>
+                <div class="stat-value">{{ stats.activity_count }}</div>
+                <div class="stat-label">Activity Logs</div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-slide-up" style="animation-delay:0.4s">
+            <div class="stat-card stat-warning">
+                <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                <div class="stat-value">{{ stats.security_events|length }}</div>
+                <div class="stat-label">Recent Alerts</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="cv-card">
+                <h5><i class="bi bi-pie-chart"></i> Security Score Breakdown</h5>
+                <canvas id="securityChart" height="200"></canvas>
+                <div class="mt-3">
+                    <span class="badge bg-{{ 'success' if stats.security_score.score >= 80 else 'warning' if stats.security_score.score >= 60 else 'danger' }} fs-6">
+                        {{ stats.security_score.label }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="cv-card">
+                <h5><i class="bi bi-folder"></i> Categories</h5>
+                <canvas id="categoryChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="cv-card">
+                <h5><i class="bi bi-list-check"></i> Security Factors</h5>
+                <ul class="list-group list-group-flush factor-list">
+                    {% for f in stats.security_score.factors %}
+                    <li class="list-group-item bg-transparent border-secondary d-flex justify-content-between">
+                        <span>{{ f.name }}</span>
+                        <span class="text-{{ f.status }}">{{ f.points }} pts</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+            <div class="cv-card">
+                <h5><i class="bi bi-clock-history"></i> Recent Activity</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover cv-table">
+                        <thead><tr><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+                        <tbody>
+                        {% for a in stats.recent_activity %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ a.action }}</span></td>
+                            <td class="small">{{ a.details or '-' }}</td>
+                            <td class="small text-muted">{{ a.timestamp|datetime_format }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">No activity yet</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cv-card">
+                <h5><i class="bi bi-bell"></i> Security Alerts</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover cv-table">
+                        <thead><tr><th>Type</th><th>Severity</th><th>Description</th></tr></thead>
+                        <tbody>
+                        {% for e in stats.security_events %}
+                        <tr>
+                            <td>{{ e.event_type }}</td>
+                            <td><span class="badge bg-{{ 'danger' if e.severity == 'critical' else 'warning' if e.severity == 'high' else 'info' }}">{{ e.severity }}</span></td>
+                            <td class="small">{{ e.description[:60] }}...</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">No security events</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const score = {{ stats.security_score.score }};
+new Chart(document.getElementById('securityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Secure', 'Remaining'],
+        datasets: [{ data: [score, 100-score], backgroundColor: ['#00d4aa', '#1a2332'], borderWidth: 0 }]
+    },
+    options: { cutout: '70%', plugins: { legend: { display: false } } }
+});
+
+const cats = {{ stats.categories|tojson }};
+new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+        labels: cats.map(c => c.category),
+        datasets: [{ label: 'Credentials', data: cats.map(c => c.count), backgroundColor: '#3b82f6' }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+</script>
+{% endblock %}

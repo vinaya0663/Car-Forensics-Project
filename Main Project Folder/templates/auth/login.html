@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Login - CryptoVault AI{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-bg-grid"></div>
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-md-5 col-lg-4">
+                <div class="auth-card animate-fade-in">
+                    <div class="text-center mb-4">
+                        <div class="auth-logo"><i class="bi bi-shield-lock-fill"></i></div>
+                        <h2 class="auth-title">CryptoVault AI</h2>
+                        <p class="text-muted small">Secure Digital Credential Management</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" name="username" class="form-control cv-input" placeholder="Enter username" required autofocus>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" name="password" class="form-control cv-input" placeholder="Enter password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary cv-btn w-100 mb-3">
+                            <i class="bi bi-box-arrow-in-right"></i> Secure Login
+                        </button>
+                    </form>
+                    <p class="text-center text-muted small mb-0">
+                        No account? <a href="{{ url_for('auth.register') }}" class="text-accent">Register</a>
+                    </p>
+                    <div class="auth-crypto-badges mt-4">
+                        <span class="badge-crypto">AES-256</span>
+                        <span class="badge-crypto">RSA-2048</span>
+                        <span class="badge-crypto">SHA-256</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+"""CryptoVault AI application package."""

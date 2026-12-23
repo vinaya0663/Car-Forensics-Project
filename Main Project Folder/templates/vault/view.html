@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ credential.title }} - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-eye"></i> {{ credential.title }}</h1></div>
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="cv-card">
+                <dl class="row detail-list">
+                    <dt class="col-sm-3">Category</dt><dd class="col-sm-9"><span class="category-badge">{{ credential.category }}</span></dd>
+                    <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ credential.username or 'N/A' }}</dd>
+                    <dt class="col-sm-3">Password</dt>
+                    <dd class="col-sm-9">
+                        <div class="password-field">
+                            <input type="password" class="form-control cv-input" value="{{ credential.password }}" readonly id="viewPw">
+                            <button class="btn btn-outline-secondary toggle-pw" data-target="viewPw"><i class="bi bi-eye"></i></button>
+                            <button class="btn btn-outline-info copy-btn" data-text="{{ credential.password }}"><i class="bi bi-clipboard"></i></button>
+                        </div>
+                    </dd>
+                    <dt class="col-sm-3">URL</dt><dd class="col-sm-9">{% if credential.url %}<a href="{{ credential.url }}" target="_blank">{{ credential.url }}</a>{% else %}N/A{% endif %}</dd>
+                    <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ credential.notes or 'None' }}</dd>
+                    <dt class="col-sm-3">Integrity</dt>
+                    <dd class="col-sm-9">
+                        {% if credential.integrity_valid %}
+                        <span class="text-success"><i class="bi bi-check-circle"></i> SHA-256 Verified</span>
+                        {% else %}
+                        <span class="text-danger"><i class="bi bi-x-circle"></i> Tamper Detected</span>
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ credential.created_at|datetime_format }}</dd>
+                    <dt class="col-sm-3">Updated</dt><dd class="col-sm-9">{{ credential.updated_at|datetime_format }}</dd>
+                </dl>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{{ url_for('vault.edit', cred_id=credential.id) }}" class="btn btn-warning">Edit</a>
+                    <a href="{{ url_for('vault.index') }}" class="btn btn-outline-secondary">Back to Vault</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

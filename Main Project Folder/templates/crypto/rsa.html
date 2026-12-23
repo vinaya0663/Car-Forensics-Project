@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}RSA Hybrid - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-key"></i> Hybrid Cryptography (RSA-2048 + AES-256)</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cv-card">
+                <h5>Generate RSA Key Pair</h5>
+                <form method="POST"><input type="hidden" name="action" value="generate">
+                    <button class="btn btn-primary cv-btn w-100">Generate RSA-2048 Keys</button>
+                </form>
+            </div>
+            {% if has_keys %}
+            <div class="cv-card mt-4">
+                <h5>Hybrid Encryption Demo</h5>
+                <p class="small text-muted">Uses your account's RSA keys. AES key is encrypted with RSA public key.</p>
+                <form method="POST">
+                    <input type="hidden" name="action" value="hybrid">
+                    <textarea name="text" class="form-control cv-input mb-3" rows="3" placeholder="Secret message..." required></textarea>
+                    <button class="btn btn-success w-100">Encrypt & Decrypt (Demo)</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-7">
+            <div class="cv-card">
+                <h5>Output</h5>
+                {% if result %}
+                {% if result.action == 'generate' %}
+                <h6>Public Key</h6><pre class="code-block small">{{ result.public_key }}</pre>
+                <h6>Private Key</h6><pre class="code-block small">{{ result.private_key }}</pre>
+                {% elif result.action == 'hybrid' %}
+                <div class="alert alert-{{ 'success' if result.verified else 'danger' }}">
+                    Verification: {{ 'PASSED' if result.verified else 'FAILED' }}
+                </div>
+                <p><strong>Original:</strong> {{ result.plaintext }}</p>
+                <p><strong>Decrypted:</strong> {{ result.decrypted }}</p>
+                <pre class="code-block">{{ result.encrypted|tojson(indent=2) }}</pre>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">Generate keys or run hybrid encryption demo.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

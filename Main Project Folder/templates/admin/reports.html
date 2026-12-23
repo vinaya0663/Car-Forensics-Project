@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}System Reports - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-file-bar-graph"></i> System Reports & Analytics</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cv-card"><h5>Event Type Distribution</h5><canvas id="eventChart" height="250"></canvas></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cv-card"><h5>User Registration Overview</h5>
+                <table class="table table-dark table-sm cv-table">
+                    <thead><tr><th>Username</th><th>Registered</th><th>Status</th></tr></thead>
+                    <tbody>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.created_at|datetime_format }}</td><td>{{ 'Active' if u.is_active else 'Inactive' }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const eventTypes = {{ event_types|tojson }};
+new Chart(document.getElementById('eventChart'), {
+    type: 'pie',
+    data: { labels: Object.keys(eventTypes), datasets: [{ data: Object.values(eventTypes), backgroundColor: ['#ef4444','#f59e0b','#3b82f6','#10b981','#8b5cf6'] }] }
+});
+</script>
+{% endblock %}

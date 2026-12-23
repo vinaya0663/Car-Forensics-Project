@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}AES-256 Engine - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-lock-fill"></i> AES-256 Encryption Engine</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="cv-card">
+                <h5>Generate Key</h5>
+                <form method="POST"><input type="hidden" name="action" value="generate_key">
+                    <button class="btn btn-primary cv-btn w-100">Generate AES-256 Key</button>
+                </form>
+            </div>
+            <div class="cv-card mt-4">
+                <h5>Encrypt</h5>
+                <form method="POST">
+                    <input type="hidden" name="action" value="encrypt">
+                    <div class="mb-3"><label class="form-label">Plaintext</label><textarea name="text" class="form-control cv-input" rows="3" required></textarea></div>
+                    <div class="mb-3"><label class="form-label">Key (Base64, optional)</label><input name="key" class="form-control cv-input" placeholder="Auto-generate if empty"></div>
+                    <button class="btn btn-success w-100">Encrypt</button>
+                </form>
+            </div>
+            <div class="cv-card mt-4">
+                <h5>Decrypt</h5>
+                <form method="POST">
+                    <input type="hidden" name="action" value="decrypt">
+                    <div class="mb-2"><input name="ciphertext" class="form-control cv-input" placeholder="Ciphertext (Base64)" required></div>
+                    <div class="mb-2"><input name="nonce" class="form-control cv-input" placeholder="Nonce (Base64)" required></div>
+                    <div class="mb-2"><input name="key" class="form-control cv-input" placeholder="Key (Base64)" required></div>
+                    <button class="btn btn-warning w-100">Decrypt</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="cv-card">
+                <h5>Result</h5>
+                {% if result %}
+                <pre class="code-block">{{ result|tojson(indent=2) }}</pre>
+                {% else %}
+                <p class="text-muted">Perform an operation to see cryptographic output.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

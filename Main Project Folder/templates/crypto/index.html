@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Crypto Tools - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-cpu"></i> Cryptography Engine</h1>
+        <p class="text-muted">Advanced encryption, hashing, and password intelligence modules</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('crypto.aes_demo') }}" class="tool-card">
+                <i class="bi bi-lock-fill"></i>
+                <h5>AES-256 Engine</h5>
+                <p>Symmetric encryption with GCM mode</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('crypto.rsa_demo') }}" class="tool-card">
+                <i class="bi bi-key"></i>
+                <h5>RSA Hybrid</h5>
+                <p>RSA-2048 + AES key protection</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('crypto.hash_demo') }}" class="tool-card">
+                <i class="bi bi-fingerprint"></i>
+                <h5>SHA-256 Integrity</h5>
+                <p>Hash generation & tamper detection</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{{ url_for('crypto.password_intel') }}" class="tool-card">
+                <i class="bi bi-robot"></i>
+                <h5>Password Intelligence</h5>
+                <p>Strength analysis & AI suggestions</p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

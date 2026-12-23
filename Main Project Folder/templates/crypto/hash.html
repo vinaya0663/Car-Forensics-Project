@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}SHA-256 Integrity - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-fingerprint"></i> Digital Integrity Verification</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cv-card">
+                <h5>Generate SHA-256 Hash</h5>
+                <form method="POST">
+                    <input type="hidden" name="action" value="generate">
+                    <textarea name="text" class="form-control cv-input mb-3" rows="4" placeholder="Enter data to hash..." required></textarea>
+                    <button class="btn btn-primary w-100">Generate Hash</button>
+                </form>
+            </div>
+            <div class="cv-card mt-4">
+                <h5>Verify Integrity</h5>
+                <form method="POST">
+                    <input type="hidden" name="action" value="verify">
+                    <textarea name="original" class="form-control cv-input mb-2" rows="2" placeholder="Original data" required></textarea>
+                    <input name="hash" class="form-control cv-input mb-3" placeholder="Expected SHA-256 hash" required>
+                    <button class="btn btn-warning w-100">Verify</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="cv-card">
+                <h5>Result</h5>
+                {% if result %}
+                {% if result.action == 'generate' %}
+                <p><strong>Input:</strong> {{ result.text }}</p>
+                <p><strong>Algorithm:</strong> {{ result.algorithm }}</p>
+                <pre class="code-block hash-display">{{ result.hash }}</pre>
+                {% elif result.action == 'verify' %}
+                <div class="alert alert-{{ 'success' if result.valid else 'danger' }}">
+                    {% if result.valid %}<i class="bi bi-check-circle"></i> Integrity Verified — No tampering detected
+                    {% else %}<i class="bi bi-x-circle"></i> Tamper Detected — Hash mismatch{% endif %}
+                </div>
+                <p><strong>Stored Hash:</strong> <code>{{ result.stored_hash }}</code></p>
+                <p><strong>Computed Hash:</strong> <code>{{ result.computed_hash }}</code></p>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">Generate or verify SHA-256 hashes for data integrity.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Security Monitor - CryptoVault AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="page-header"><h1><i class="bi bi-activity"></i> Security Monitoring</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cv-card">
+                <h5><i class="bi bi-journal-text"></i> Activity Audit Trail</h5>
+                <table class="table table-dark table-sm cv-table">
+                    <thead><tr><th>Action</th><th>Details</th><th>IP</th><th>Time</th></tr></thead>
+                    <tbody>
+                    {% for a in activity %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ a.action }}</span></td>
+                        <td class="small">{{ a.details or '-' }}</td>
+                        <td class="small">{{ a.ip_address or '-' }}</td>
+                        <td class="small">{{ a.timestamp|datetime_format }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted text-center">No activity logged</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cv-card">
+                <h5><i class="bi bi-shield-exclamation"></i> Security Events</h5>
+                <table class="table table-dark table-sm cv-table">
+                    <thead><tr><th>Type</th><th>Severity</th><th>Description</th><th>Time</th></tr></thead>
+                    <tbody>
+                    {% for e in events %}
+                    <tr>
+                        <td>{{ e.event_type }}</td>
+                        <td><span class="badge bg-{{ 'danger' if e.severity in ['critical','high'] else 'warning' }}">{{ e.severity }}</span></td>
+                        <td class="small">{{ e.description[:50] }}</td>
+                        <td class="small">{{ e.timestamp|datetime_format }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted text-center">No security events</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
